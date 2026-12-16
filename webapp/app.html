@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>企业数据资产目录与质量巡检工具 · 祁舒颖 202364103</title>
+<style>
+:root{
+  --bg:#f5f7fa; --card:#ffffff; --ink:#1f2933; --sub:#52606d; --line:#d9e2ec;
+  --brand:#2E5A88; --brand2:#1F7A7A; --warn:#B08D3A; --ok:#1F7A7A; --chip:#eef3f8;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:linear-gradient(135deg,#2E5A88,#1F7A7A);color:#fff;padding:18px 26px}
+header h1{margin:0;font-size:21px}
+header p{margin:6px 0 0;opacity:.92;font-size:12.5px}
+.badge{display:inline-block;background:rgba(255,255,255,.18);padding:3px 10px;border-radius:12px;margin-right:8px;font-size:12px}
+nav{display:flex;gap:4px;flex-wrap:wrap;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+nav button{border:0;background:transparent;color:var(--sub);padding:9px 14px;cursor:pointer;font-size:14px;border-radius:6px}
+nav button.active{background:var(--brand);color:#fff}
+nav button:hover:not(.active){background:var(--chip)}
+main{max-width:1240px;margin:18px auto;padding:0 18px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#fff;padding:14px;border:1px solid var(--line);border-radius:10px;margin-bottom:14px}
+.toolbar input,.toolbar select{padding:9px 11px;border:1px solid var(--line);border-radius:7px;font-size:13.5px}
+.toolbar input{flex:1;min-width:220px}
+.toolbar input:focus,.toolbar select:focus{outline:2px solid #bcd3e8;border-color:var(--brand)}
+.count{color:var(--sub);font-size:12.5px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px}
+.card h2{margin:0 0 12px;font-size:16px;color:var(--brand)}
+table{border-collapse:collapse;width:100%;font-size:12.8px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:#eef3f8;color:#243b53;position:sticky;top:0}
+tr:nth-child(even) td{background:#fafbfc}
+.tag{display:inline-block;background:var(--chip);color:var(--brand);border-radius:5px;padding:1px 7px;margin:1px;font-size:11.5px}
+.tag.hi{background:#f6e8d8;color:#8a5a1a}.tag.md{background:#e6f0f0;color:#14605f}.tag.lo{background:#eceaea;color:#555}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center}
+.kpi b{display:block;font-size:24px;color:var(--brand)}
+.kpi span{font-size:12px;color:var(--sub)}
+.chipbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chipbar span{background:var(--chip);border-radius:14px;padding:4px 11px;font-size:12px;color:var(--sub)}
+.hl{background:#fff3b0}
+footer{text-align:center;color:var(--sub);font-size:12px;padding:20px}
+.note{background:#fff8e8;border-left:4px solid var(--warn);padding:10px 12px;font-size:12.5px;color:#5c4a22;margin:8px 0}
+.hidden{display:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+img{max-width:100%;border:1px solid var(--line);border-radius:6px}
+.headrow{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.logout{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;padding:7px 14px;border-radius:8px;font-size:12.5px;text-decoration:none;white-space:nowrap}
+.logout:hover{background:rgba(255,255,255,.24)}
+</style>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+</head>
+<body>
+<header>
+  <div class="headrow">
+    <div>
+      <h1>企业数据资产目录与质量巡检工具</h1>
+      <p><span class="badge">题目A</span><span class="badge">在线演示版</span><span class="badge" id="hdmeta"></span><span class="badge" id="hduser"></span></p>
+    </div>
+    <a class="logout" href="/logout">退出登录</a>
+  </div>
+</header>
+<nav>
+  <button data-tab="home" class="active">概览</button>
+  <button data-tab="catalog">资产目录</button>
+  <button data-tab="dict">数据字典</button>
+  <button data-tab="rules">质量规则</button>
+  <button data-tab="lineage">血缘关系</button>
+  <button data-tab="result">巡检结果</button>
+  <button data-tab="v2">v1/v2 变更</button>
+</nav>
+<main>
+<section id="tab-home">
+  <div class="kpi" id="kpis"></div>
+  <div class="grid2">
+    <div class="card"><h2>质量维度得分</h2><img src="../04_报告/图1_按质量维度的得分对比.png" alt="图1"></div>
+    <div class="card"><h2>按表记录数与问题数</h2><img src="../04_报告/图2_按表的记录数与问题数对比.png" alt="图2"></div>
+  </div>
+  <div class="card"><h2>使用说明</h2>
+    <p>本工具为单机离线单文件应用，直接用浏览器打开本 HTML 即可运行。顶部按主题域浏览；在“资产目录”中可按表名、字段名、业务含义自由检索，输入即时高亮；在“血缘关系”查看 v1/v2 表间关联；所有数字来自 <code>治理巡检.py</code> 的复现结果。</p>
+    <div class="note">随机种子 20261015，人工台账 40 行；巡检基准日 2026-12-01。图中/表中数字均可回到 02_分析/中间结果/ 对应 CSV 复现。</div>
+  </div>
+</section>
+
+<section id="tab-catalog" class="hidden">
+  <div class="toolbar">
+    <input id="q" placeholder="检索表名 / 字段名 / 业务含义，例如：channel、折扣、金额">
+    <select id="ftable"><option value="">全部表</option></select>
+    <select id="fdomain"><option value="">全部主题域</option></select>
+    <span class="count" id="cnt1"></span>
+  </div>
+  <div class="card"><table id="t-catalog"><thead><tr><th>主题域</th><th>表名</th><th>字段名</th><th>业务含义</th><th>类型</th><th>必填</th><th>来源系统</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="tab-dict" class="hidden">
+  <div class="toolbar"><input id="q2" placeholder="检索数据字典字段"><span class="count" id="cnt2"></span></div>
+  <div class="card"><table id="t-dict"><thead><tr><th>表名</th><th>字段名</th><th>业务含义</th><th>类型</th><th>必填</th><th>取值范围/约束</th><th>来源</th><th>责任人</th><th>敏感级别</th><th>判断依据</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="tab-rules" class="hidden">
+  <div class="card"><h2>v1 质量规则清单（12 条，覆盖六类维度）</h2><table id="t-rules"><thead><tr><th>编号</th><th>维度</th><th>规则名称</th><th>判定条件</th><th>命中数</th><th>级别</th></tr></thead><tbody></tbody></table></div>
+  <div class="card"><h2>v2 新增规则（6 条）</h2><table id="t-rules2"><thead><tr><th>编号</th><th>维度</th><th>规则名称</th><th>命中数</th><th>级别</th><th>说明</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="tab-lineage" class="hidden">
+  <div class="card"><h2>表间血缘关系（v1 / v2）</h2><table id="t-lineage"><thead><tr><th>上游</th><th>下游</th><th>基数</th><th>说明</th></tr></thead><tbody></tbody></table></div>
+  <div class="card"><h2>渠道枚举映射（变更单 channel_map）</h2><div id="chmap"></div></div>
+</section>
+
+<section id="tab-result" class="hidden">
+  <div class="card"><h2>40 行人工问题台账（抽样命中汇总）</h2><div id="sampleSum"></div>
+   <table id="t-ledger"><thead><tr><th>序号</th><th>源行号</th><th>order_id</th><th>空值</th><th>重复</th><th>孤儿外键</th><th>格式</th><th>金额</th><th>时间</th><th>依据</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="tab-v2" class="hidden">
+  <div class="card"><h2>v1 → v2 差异表</h2><table id="t-diff"><thead><tr><th>对比项</th><th>v1</th><th>v2</th><th>差异原因/口径</th></tr></thead><tbody></tbody></table></div>
+  <div class="card"><h2>被推翻的历史结论</h2><table id="t-ov"><thead><tr><th>编号</th><th>原结论</th><th>推翻原因</th><th>影响</th></tr></thead><tbody></tbody></table></div>
+</section>
+</main>
+<footer>祁舒颖 · 202364103 · 23级大数据（数据管理方向）班 · 《人工智能工具应用实践》期末大作业</footer>
+
+<script>
+const D = {"meta": {"student": "祁舒颖", "sid": "202364103", "seed": 20261015, "base": "2026-12-01", "score": 95.4, "rows": {"products": 400, "customers": 2500, "orders": 25997, "refunds": 200}}, "dd": [{"表名": "products", "字段名": "product_id", "业务含义": "商品主键（product_id）", "数据类型": "文本", "是否必填": "是", "取值范围或约束": "商品主键", "来源系统": "商品中心", "责任人": "商品中心", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对"}, {"表名": "products", "字段名": "product_name", "业务含义": "商品名称（product_name）", "数据类型": "文本", "是否必填": "是", "取值范围或约束": "商品名称", "来源系统": "商品中心", "责任人": "商品中心", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对"}, {"表名": "products", "字段名": "category", "业务含义": "品类枚举未做标准化（category）", "数据类型": "文本", "是否必填": "是", "取值范围或约束": "品类枚举未做标准化", "来源系统": "商品中心", "责任人": "商品中心", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对"}, {"表名": "products", "字段名": "unit_price", "业务含义": "商品标准售价（元）", "数据类型": "数值", "是否必填": "是", "取值范围或约束": "元", "来源系统": "商品中心", "责任人": "商品中心", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对；样本源行号2"}, {"表名": "products", "字段名": "cost_price", "业务含义": "商品标准成本价（元）", "数据类型": "数值", "是否必填": "是", "取值范围或约束": "元", "来源系统": "商品中心", "责任人": "商品中心", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对；样本源行号2"}, {"表名": "products", "字段名": "status", "业务含义": "枚举值（status）", "数据类型": "文本", "是否必填": "是", "取值范围或约束": "枚举值", "来源系统": "商品中心", "责任人": "商品中心", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对"}, {"表名": "products", "字段名": "created_at", "业务含义": "YYYY-MM-DD（created_at）", "数据类型": "日期", "是否必填": "是", "取值范围或约束": "YYYY-MM-DD", "来源系统": "商品中心", "责任人": "商品中心", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对"}, {"表名": "products", "字段名": "updated_at", "业务含义": "YYYY-MM-DD（updated_at）", "数据类型": "日期", "是否必填": "是", "取值范围或约束": "YYYY-MM-DD", "来源系统": "商品中心", "责任人": "商品中心", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对"}, {"表名": "customers", "字段名": "customer_id", "业务含义": "客户主键（customer_id）", "数据类型": "文本", "是否必填": "是", "取值范围或约束": "客户主键", "来源系统": "CRM", "责任人": "CRM管理员", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对"}, {"表名": "customers", "字段名": "customer_name", "业务含义": "虚构姓名（customer_name）", "数据类型": "文本", "是否必填": "是", "取值范围或约束": "虚构姓名", "来源系统": "CRM", "责任人": "CRM管理员", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对"}, {"表名": "customers", "字段名": "gender", "业务含义": "枚举值（gender）", "数据类型": "文本", "是否必填": "否", "取值范围或约束": "枚举值", "来源系统": "CRM", "责任人": "CRM管理员", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对"}, {"表名": "customers", "字段名": "phone", "业务含义": "可能为空或长度异常（phone）", "数据类型": "文本", "是否必填": "否", "取值范围或约束": "可能为空或长度异常", "来源系统": "CRM", "责任人": "CRM管理员", "更新频率": "每日导出", "敏感级别": "内部-含联系方式", "判断依据": "字段清单+抽样取值核对"}, {"表名": "customers", "字段名": "email", "业务含义": "可能为空或格式异常（email）", "数据类型": "文本", "是否必填": "否", "取值范围或约束": "可能为空或格式异常", "来源系统": "CRM", "责任人": "CRM管理员", "更新频率": "每日导出", "敏感级别": "内部-含联系方式", "判断依据": "字段清单+抽样取值核对"}, {"表名": "customers", "字段名": "city", "业务含义": "可能为空（city）", "数据类型": "文本", "是否必填": "否", "取值范围或约束": "可能为空", "来源系统": "CRM", "责任人": "CRM管理员", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对"}, {"表名": "customers", "字段名": "register_date", "业务含义": "客户注册日期（文本，多格式）", "数据类型": "文本", "是否必填": "是", "取值范围或约束": "日期格式未统一", "来源系统": "CRM", "责任人": "CRM管理员", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对；样本源行号2"}, {"表名": "customers", "字段名": "member_level", "业务含义": "会员等级枚举", "数据类型": "文本", "是否必填": "否", "取值范围或约束": "枚举值", "来源系统": "CRM", "责任人": "CRM管理员", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对；样本源行号2"}, {"表名": "customers", "字段名": "birthday", "业务含义": "日期格式未统一（birthday）", "数据类型": "文本", "是否必填": "否", "取值范围或约束": "日期格式未统一", "来源系统": "CRM", "责任人": "CRM管理员", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对"}, {"表名": "orders", "字段名": "order_id", "业务含义": "订单号；同一订单多行共用此号，非唯一键", "数据类型": "文本", "是否必填": "是", "取值范围或约束": "订单号；同一订单可有多行", "来源系统": "交易系统", "责任人": "数据治理专员-祁舒颖", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对；样本源行号587"}, {"表名": "orders", "字段名": "line_no", "业务含义": "订单行序号，与order_id构成行级主键", "数据类型": "整数", "是否必填": "是", "取值范围或约束": "订单行号", "来源系统": "交易系统", "责任人": "数据治理专员-祁舒颖", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对；样本源行号587"}, {"表名": "orders", "字段名": "order_date", "业务含义": "下单日期（文本，多种格式）", "数据类型": "文本", "是否必填": "是", "取值范围或约束": "日期格式未统一", "来源系统": "交易系统", "责任人": "数据治理专员-祁舒颖", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对；样本源行号15265"}, {"表名": "orders", "字段名": "customer_id", "业务含义": "可能为空（customer_id）", "数据类型": "文本", "是否必填": "否", "取值范围或约束": "可能为空", "来源系统": "交易系统", "责任人": "数据治理专员-祁舒颖", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对"}, {"表名": "orders", "字段名": "product_id", "业务含义": "应与商品主表关联（product_id）", "数据类型": "文本", "是否必填": "是", "取值范围或约束": "应与商品主表关联", "来源系统": "交易系统", "责任人": "数据治理专员-祁舒颖", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对"}, {"表名": "orders", "字段名": "quantity", "业务含义": "件（quantity）", "数据类型": "整数", "是否必填": "是", "取值范围或约束": "件", "来源系统": "交易系统", "责任人": "数据治理专员-祁舒颖", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对"}, {"表名": "orders", "字段名": "unit_price", "业务含义": "元（unit_price）", "数据类型": "数值", "是否必填": "是", "取值范围或约束": "元", "来源系统": "交易系统", "责任人": "数据治理专员-祁舒颖", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对"}, {"表名": "orders", "字段名": "discount_rate", "业务含义": "折扣率，0.10表示减免10%（付90%）", "数据类型": "数值", "是否必填": "是", "取值范围或约束": "小数；0.10 表示 10%", "来源系统": "交易系统", "责任人": "数据治理专员-祁舒颖", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对；样本源行号587"}, {"表名": "orders", "字段名": "pay_amount", "业务含义": "订单行实付金额（元）", "数据类型": "数值", "是否必填": "是", "取值范围或约束": "元", "来源系统": "交易系统", "责任人": "数据治理专员-祁舒颖", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对；样本源行号587"}, {"表名": "orders", "字段名": "cost_amount", "业务含义": "订单行成本金额（元），可为空", "数据类型": "数值", "是否必填": "否", "取值范围或约束": "元；可能为空", "来源系统": "交易系统", "责任人": "数据治理专员-祁舒颖", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对；样本源行号16453"}, {"表名": "orders", "字段名": "channel", "业务含义": "销售渠道，取值未标准化", "数据类型": "文本", "是否必填": "是", "取值范围或约束": "枚举值未统一", "来源系统": "交易系统", "责任人": "数据治理专员-祁舒颖", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对；样本源行号5668"}, {"表名": "orders", "字段名": "store_id", "业务含义": "门店编号，仅线下订单有值", "数据类型": "文本", "是否必填": "否", "取值范围或约束": "线上订单可能为空", "来源系统": "交易系统", "责任人": "数据治理专员-祁舒颖", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对；样本源行号3718"}, {"表名": "orders", "字段名": "order_status", "业务含义": "枚举值（order_status）", "数据类型": "文本", "是否必填": "是", "取值范围或约束": "枚举值", "来源系统": "交易系统", "责任人": "数据治理专员-祁舒颖", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对"}, {"表名": "orders", "字段名": "created_at", "业务含义": "YYYY-MM-DD HH:MM:SS（created_at）", "数据类型": "日期时间", "是否必填": "是", "取值范围或约束": "YYYY-MM-DD HH:MM:SS", "来源系统": "交易系统", "责任人": "数据治理专员-祁舒颖", "更新频率": "每日导出", "敏感级别": "内部", "判断依据": "字段清单+抽样取值核对"}, {"表名": "customers_v2", "字段名": "is_blacklist", "业务含义": "客户是否列入黑名单", "数据类型": "文本", "是否必填": "是", "取值范围或约束": "是/否", "来源系统": "CRM", "责任人": "风控专员", "更新频率": "每日", "敏感级别": "内部-敏感", "判断依据": "变更单CR-A-01客户表新增字段；v2分布是68/否2432"}, {"表名": "customers_v2", "字段名": "prefer_channel", "业务含义": "客户偏好销售渠道", "数据类型": "文本", "是否必填": "否", "取值范围或约束": "线上/线下/小程序/电商；空表示未填写", "来源系统": "CRM", "责任人": "运营部", "更新频率": "每周", "敏感级别": "内部", "判断依据": "变更单CR-A-01；v2有898条空值，纳入R17/R18"}], "rules": [{"规则编号": "R01", "质量维度": "唯一性", "规则名称": "订单行主键唯一", "判定条件": "order_id+line_no 为行级候选键，重复将造成金额重复计数；整表按该组合去重判定", "命中记录数": "500", "命中源行号(前20)": "87,132,166,235,263,279,284,298,317,385,387,391,428,511,566,585,611,676,696,718", "严重级别": "高", "依据": "order_id+line_no 为行级候选键，重复将造成金额重复计数；整表按该组合去重判定"}, {"规则编号": "R02", "质量维度": "参照完整性", "规则名称": "客户外键孤儿", "判定条件": "非空 customer_id 须能在 customers.customer_id 找到对应记录", "命中记录数": "277", "命中源行号(前20)": "178,313,517,598,681,709,784,826,900,945,962,977,1156,1216,1427,1618,1706,1874,1930,2152", "严重级别": "高", "依据": "非空 customer_id 须能在 customers.customer_id 找到对应记录"}, {"规则编号": "R03", "质量维度": "参照完整性", "规则名称": "商品外键孤儿", "判定条件": "product_id 须能在 products.product_id 找到对应记录", "命中记录数": "515", "命中源行号(前20)": "145,225,249,354,401,435,487,514,520,567,581,608,630,655,831,855,869,967,1017,1093", "严重级别": "高", "依据": "product_id 须能在 products.product_id 找到对应记录"}, {"规则编号": "R04", "质量维度": "有效性", "规则名称": "渠道取值规范", "判定条件": "渠道实际7种写法，规范集为线上/线下/小程序/电商；尾空格与OFFLINE需归并", "命中记录数": "1587", "命中源行号(前20)": "7,8,42,86,93,125,139,144,155,188,194,201,204,212,217,284,291,307,314,354", "严重级别": "中", "依据": "渠道实际7种写法，规范集为线上/线下/小程序/电商；尾空格与OFFLINE需归并"}, {"规则编号": "R05", "质量维度": "有效性", "规则名称": "下单日期格式统一", "判定条件": "order_date 应统一为 YYYY-MM-DD；实际含 / . 中文及 DD/MM/YYYY 等格式", "命中记录数": "792", "命中源行号(前20)": "23,54,69,105,116,132,135,147,195,200,206,228,318,325,374,453,509,526,556,601", "严重级别": "中", "依据": "order_date 应统一为 YYYY-MM-DD；实际含 / . 中文及 DD/MM/YYYY 等格式"}, {"规则编号": "R06", "质量维度": "及时性", "规则名称": "未来日期", "判定条件": "巡检基准日2026-12-01，晚于基准日的下单日期单列未来日期", "命中记录数": "195", "命中源行号(前20)": "146,374,412,480,573,729,810,964,1232,1738,1798,1881,1917,1932,1974,2008,2144,2347,2369,2443", "严重级别": "中", "依据": "巡检基准日2026-12-01，晚于基准日的下单日期单列未来日期"}, {"规则编号": "R07", "质量维度": "一致性", "规则名称": "下单晚于创建", "判定条件": "created_at 为记录入库时间，不应早于业务发生时间 order_date", "命中记录数": "282", "命中源行号(前20)": "280,471,528,779,900,920,1020,1064,1089,1441,1444,1473,1575,1919,2039,2151,2281,2291,2310,2403", "严重级别": "中", "依据": "created_at 为记录入库时间，不应早于业务发生时间 order_date"}, {"规则编号": "R08", "质量维度": "一致性", "规则名称": "金额勾稽一致", "判定条件": "|pay_amount - quantity×unit_price×(1-discount_rate)| ≤ 0.01 元", "命中记录数": "395", "命中源行号(前20)": "79,86,169,210,255,355,509,539,623,643,688,781,820,834,862,933,1075,1109,1144,1150", "严重级别": "高", "依据": "|pay_amount - quantity×unit_price×(1-discount_rate)| ≤ 0.01 元"}, {"规则编号": "R09", "质量维度": "完整性", "规则名称": "成本金额非空", "判定条件": "cost_amount 可为空但影响毛利计算；空值标待确认，不得按0处理", "命中记录数": "1327", "命中源行号(前20)": "37,45,89,90,163,189,249,259,267,341,351,355,392,426,430,500,502,519,542,547", "严重级别": "低", "依据": "cost_amount 可为空但影响毛利计算；空值标待确认，不得按0处理"}, {"规则编号": "R10", "质量维度": "完整性", "规则名称": "客户编号非空", "判定条件": "customer_id 为空使订单无法归属客户，影响客户维度统计", "命中记录数": "1020", "命中源行号(前20)": "51,60,73,74,76,77,110,123,186,196,209,210,266,280,354,396,422,466,467,562", "严重级别": "中", "依据": "customer_id 为空使订单无法归属客户，影响客户维度统计"}, {"规则编号": "R11", "质量维度": "有效性", "规则名称": "折扣率合法区间", "判定条件": "discount_rate 应落在 [0,1]；越界或缺失均判异常", "命中记录数": "410", "命中源行号(前20)": "118,196,241,365,482,511,533,741,773,832,856,867,1044,1127,1135,1146,1277,1286,1429,1432", "严重级别": "高", "依据": "discount_rate 应落在 [0,1]；越界或缺失均判异常"}, {"规则编号": "R12", "质量维度": "一致性", "规则名称": "门店与渠道匹配", "判定条件": "渠道归并后：线上/小程序/电商订单不应有 store_id，线下订单必须有 store_id；不匹配即命中", "命中记录数": "176", "命中源行号(前20)": "358,523,544,677,748,818,830,839,855,905,1182,1268,1333,1375,1505,1548,1638,1766,1857,2003", "严重级别": "低", "依据": "渠道归并后：线上/小程序/电商订单不应有 store_id，线下订单必须有 store_id；不匹配即命中"}], "rulesV2": [{"规则编号": "R13", "质量维度": "参照完整性", "规则名称": "退款单可关联订单行", "命中记录数": "15", "严重级别": "高", "规则说明": "refund.order_id+line_no 须能在 orders 找到对应订单行"}, {"规则编号": "R14", "质量维度": "一致性", "规则名称": "退款金额不超过实付", "命中记录数": "10", "严重级别": "高", "规则说明": "refund_amount ≤ 对应订单行 pay_amount"}, {"规则编号": "R15", "质量维度": "及时性", "规则名称": "退款日期非未来", "命中记录数": "12", "严重级别": "中", "规则说明": "refund_date 不应晚于巡检基准日"}, {"规则编号": "R16", "质量维度": "有效性", "规则名称": "黑名单取值合法", "命中记录数": "0", "严重级别": "中", "规则说明": "is_blacklist ∈ {是,否}"}, {"规则编号": "R17", "质量维度": "有效性", "规则名称": "偏好渠道取值合法", "命中记录数": "0", "严重级别": "中", "规则说明": "非空 prefer_channel ∈ 规范渠道枚举"}, {"规则编号": "R18", "质量维度": "完整性", "规则名称": "偏好渠道非空", "命中记录数": "898", "严重级别": "低", "规则说明": "prefer_channel 为空标待确认，不按默认渠道填充"}], "score": [{"质量维度": "完整性", "权重": "0.15", "命中去重行数": "2301", "检查行数": "25997", "维度得分(0-100)": "91.15", "加权贡献": "13.67", "权重来源": "业务影响+出现频次：唯一性/参照/一致性直接影响金额与归因，故权重较高；及时性与完整性权重较低"}, {"质量维度": "唯一性", "权重": "0.2", "命中去重行数": "500", "检查行数": "25997", "维度得分(0-100)": "98.08", "加权贡献": "19.62", "权重来源": "业务影响+出现频次：唯一性/参照/一致性直接影响金额与归因，故权重较高；及时性与完整性权重较低"}, {"质量维度": "有效性", "权重": "0.15", "命中去重行数": "2715", "检查行数": "25997", "维度得分(0-100)": "89.56", "加权贡献": "13.43", "权重来源": "业务影响+出现频次：唯一性/参照/一致性直接影响金额与归因，故权重较高；及时性与完整性权重较低"}, {"质量维度": "一致性", "权重": "0.2", "命中去重行数": "845", "检查行数": "25997", "维度得分(0-100)": "96.75", "加权贡献": "19.35", "权重来源": "业务影响+出现频次：唯一性/参照/一致性直接影响金额与归因，故权重较高；及时性与完整性权重较低"}, {"质量维度": "参照完整性", "权重": "0.2", "命中去重行数": "782", "检查行数": "25997", "维度得分(0-100)": "96.99", "加权贡献": "19.4", "权重来源": "业务影响+出现频次：唯一性/参照/一致性直接影响金额与归因，故权重较高；及时性与完整性权重较低"}, {"质量维度": "及时性", "权重": "0.1", "命中去重行数": "195", "检查行数": "25997", "维度得分(0-100)": "99.25", "加权贡献": "9.93", "权重来源": "业务影响+出现频次：唯一性/参照/一致性直接影响金额与归因，故权重较高；及时性与完整性权重较低"}], "ledger": [{"样本序号": "1", "源行号": "587", "order_id": "O202604988", "line_no": "1", "order_date": "2026-05-18", "customer_id": "C01425", "product_id": "P0260", "pay_amount": "671.72", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "0", "判定依据/证据": "六类均未命中"}, {"样本序号": "2", "源行号": "1525", "order_id": "O202604436", "line_no": "3", "order_date": "2026-05-16", "customer_id": "C00802", "product_id": "P0115", "pay_amount": "11186.76", "空值": "0", "重复": "1", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "1", "判定依据/证据": "订单行键O202604436|3在整表出现>1次"}, {"样本序号": "3", "源行号": "2525", "order_id": "O202517246", "line_no": "1", "order_date": "2025-01-18", "customer_id": "C01580", "product_id": "P0353", "pay_amount": "1836.51", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "0", "判定依据/证据": "六类均未命中"}, {"样本序号": "4", "源行号": "3718", "order_id": "O202501200", "line_no": "2", "order_date": "2025-12-09", "customer_id": "C02292", "product_id": "P9999", "pay_amount": "80.89", "空值": "0", "重复": "0", "孤儿外键": "1", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "1", "判定依据/证据": "商品P9999不存在"}, {"样本序号": "5", "源行号": "4322", "order_id": "O202617216", "line_no": "1", "order_date": "2026-11-10", "customer_id": "C00027", "product_id": "P9999", "pay_amount": "86.52", "空值": "0", "重复": "0", "孤儿外键": "1", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "1", "判定依据/证据": "商品P9999不存在"}, {"样本序号": "6", "源行号": "5200", "order_id": "O202504860", "line_no": "1", "order_date": "2025-05-05", "customer_id": "C02177", "product_id": "P0010", "pay_amount": "786.3", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "1", "问题数": "1", "判定依据/证据": "下单晚于创建"}, {"样本序号": "7", "源行号": "5668", "order_id": "O202506530", "line_no": "2", "order_date": "2025-06-25", "customer_id": "C99999", "product_id": "P0335", "pay_amount": "3397.95", "空值": "0", "重复": "0", "孤儿外键": "1", "格式不一致": "1", "金额异常": "0", "时间倒挂": "0", "问题数": "2", "判定依据/证据": "客户C99999不存在 | 渠道[OFFLINE]非规范"}, {"样本序号": "8", "源行号": "6611", "order_id": "O202516205", "line_no": "1", "order_date": "2025-04-27", "customer_id": "C02006", "product_id": "P9999", "pay_amount": "146.64", "空值": "0", "重复": "0", "孤儿外键": "1", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "1", "判定依据/证据": "商品P9999不存在"}, {"样本序号": "9", "源行号": "7439", "order_id": "O202606689", "line_no": "1", "order_date": "2026-05-21", "customer_id": "C00182", "product_id": "P0069", "pay_amount": "7949.88", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "0", "判定依据/证据": "六类均未命中"}, {"样本序号": "10", "源行号": "7710", "order_id": "O202501412", "line_no": "1", "order_date": "2025-07-03", "customer_id": "C00343", "product_id": "P0382", "pay_amount": "4163.18", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "0", "判定依据/证据": "六类均未命中"}, {"样本序号": "11", "源行号": "8058", "order_id": "O202500970", "line_no": "2", "order_date": "2025-09-28", "customer_id": "C00668", "product_id": "P0074", "pay_amount": "792.82", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "1", "金额异常": "0", "时间倒挂": "0", "问题数": "1", "判定依据/证据": "渠道[小程序 ]非规范"}, {"样本序号": "12", "源行号": "8248", "order_id": "O202516601", "line_no": "1", "order_date": "2025-01-09", "customer_id": "C01034", "product_id": "P0355", "pay_amount": "0.0", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "0", "判定依据/证据": "六类均未命中"}, {"样本序号": "13", "源行号": "8926", "order_id": "O202511011", "line_no": "1", "order_date": "2025-02-20", "customer_id": "C00064", "product_id": "P0182", "pay_amount": "1895.6", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "0", "判定依据/证据": "六类均未命中"}, {"样本序号": "14", "源行号": "9536", "order_id": "O202503713", "line_no": "1", "order_date": "2025-09-24", "customer_id": "C02252", "product_id": "P0170", "pay_amount": "1478.68", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "0", "判定依据/证据": "六类均未命中"}, {"样本序号": "15", "源行号": "9647", "order_id": "O202510832", "line_no": "3", "order_date": "2025-01-04", "customer_id": "C01379", "product_id": "P0127", "pay_amount": "200.05", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "0", "判定依据/证据": "六类均未命中"}, {"样本序号": "16", "源行号": "9947", "order_id": "O202516718", "line_no": "1", "order_date": "2025-12-28", "customer_id": "C00960", "product_id": "P0282", "pay_amount": "2193.18", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "0", "判定依据/证据": "六类均未命中"}, {"样本序号": "17", "源行号": "10858", "order_id": "O202609052", "line_no": "2", "order_date": "2026-01-03", "customer_id": "C02082", "product_id": "P0332", "pay_amount": "4066.34", "空值": "0", "重复": "1", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "1", "判定依据/证据": "订单行键O202609052|2在整表出现>1次"}, {"样本序号": "18", "源行号": "12257", "order_id": "O202617331", "line_no": "1", "order_date": "2026-04-04", "customer_id": "C00442", "product_id": "P0134", "pay_amount": "6882.69", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "0", "判定依据/证据": "六类均未命中"}, {"样本序号": "19", "源行号": "13927", "order_id": "O202612881", "line_no": "1", "order_date": "2026-08-22", "customer_id": "C01353", "product_id": "P0044", "pay_amount": "1196.78", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "0", "判定依据/证据": "六类均未命中"}, {"样本序号": "20", "源行号": "14079", "order_id": "O202603660", "line_no": "2", "order_date": "2026-01-31", "customer_id": "C02453", "product_id": "P0009", "pay_amount": "7249.6", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "0", "判定依据/证据": "六类均未命中"}, {"样本序号": "21", "源行号": "14638", "order_id": "O202506706", "line_no": "1", "order_date": "2025-05-30", "customer_id": "C02289", "product_id": "P0088", "pay_amount": "853.9", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "0", "判定依据/证据": "六类均未命中"}, {"样本序号": "22", "源行号": "15265", "order_id": "O202600760", "line_no": "1", "order_date": "28/07/2026", "customer_id": "C01370", "product_id": "P0269", "pay_amount": "1498.39", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "1", "金额异常": "0", "时间倒挂": "0", "问题数": "1", "判定依据/证据": "日期格式DD/MM/YYYY"}, {"样本序号": "23", "源行号": "16453", "order_id": "O202609395", "line_no": "1", "order_date": "2026-04-24", "customer_id": "C01150", "product_id": "P0123", "pay_amount": "491.78", "空值": "1", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "1", "判定依据/证据": "cost_amount空"}, {"样本序号": "24", "源行号": "17907", "order_id": "O202515336", "line_no": "1", "order_date": "2025-12-21", "customer_id": "C02300", "product_id": "P0071", "pay_amount": "2493.35", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "0", "判定依据/证据": "六类均未命中"}, {"样本序号": "25", "源行号": "17918", "order_id": "O202612890", "line_no": "1", "order_date": "2026-11-26", "customer_id": "C01015", "product_id": "P0348", "pay_amount": "95.32", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "0", "判定依据/证据": "六类均未命中"}, {"样本序号": "26", "源行号": "17961", "order_id": "O202601735", "line_no": "2", "order_date": "2026.03.31", "customer_id": "C00231", "product_id": "P0252", "pay_amount": "1034.72", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "1", "金额异常": "0", "时间倒挂": "0", "问题数": "1", "判定依据/证据": "日期格式YYYY.MM.DD"}, {"样本序号": "27", "源行号": "18646", "order_id": "O202516830", "line_no": "2", "order_date": "2025-03-03", "customer_id": "C00465", "product_id": "P0215", "pay_amount": "6122.93", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "0", "判定依据/证据": "六类均未命中"}, {"样本序号": "28", "源行号": "19357", "order_id": "O202513800", "line_no": "3", "order_date": "2025-07-09", "customer_id": "C02213", "product_id": "P0090", "pay_amount": "3062.7", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "1", "金额异常": "0", "时间倒挂": "0", "问题数": "1", "判定依据/证据": "渠道[线上商城]非规范"}, {"样本序号": "29", "源行号": "19803", "order_id": "O202501503", "line_no": "1", "order_date": "2025-02-24", "customer_id": "C02181", "product_id": "P0117", "pay_amount": "2255.78", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "0", "判定依据/证据": "六类均未命中"}, {"样本序号": "30", "源行号": "19827", "order_id": "O202515885", "line_no": "1", "order_date": "2025-02-03", "customer_id": "C01795", "product_id": "P0118", "pay_amount": "2033.38", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "0", "判定依据/证据": "六类均未命中"}, {"样本序号": "31", "源行号": "22243", "order_id": "O202609208", "line_no": "3", "order_date": "2026-11-21", "customer_id": "C02427", "product_id": "P0273", "pay_amount": "1568.72", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "0", "判定依据/证据": "六类均未命中"}, {"样本序号": "32", "源行号": "23164", "order_id": "O202602481", "line_no": "1", "order_date": "2026-07-29", "customer_id": "C02126", "product_id": "P0027", "pay_amount": "11839.34", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "0", "判定依据/证据": "六类均未命中"}, {"样本序号": "33", "源行号": "23736", "order_id": "O202512556", "line_no": "2", "order_date": "2025-08-30", "customer_id": "C01938", "product_id": "P0290", "pay_amount": "1446.83", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "0", "判定依据/证据": "六类均未命中"}, {"样本序号": "34", "源行号": "23828", "order_id": "O202608533", "line_no": "1", "order_date": "2026-05-16", "customer_id": "C01903", "product_id": "P0217", "pay_amount": "1521.51", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "0", "判定依据/证据": "六类均未命中"}, {"样本序号": "35", "源行号": "23910", "order_id": "O202502503", "line_no": "2", "order_date": "2025-08-04", "customer_id": "C01355", "product_id": "P0164", "pay_amount": "645.08", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "0", "判定依据/证据": "六类均未命中"}, {"样本序号": "36", "源行号": "24880", "order_id": "O202616964", "line_no": "1", "order_date": "2026-11-30", "customer_id": "C01692", "product_id": "P0253", "pay_amount": "1658.55", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "0", "判定依据/证据": "六类均未命中"}, {"样本序号": "37", "源行号": "25237", "order_id": "O202602276", "line_no": "2", "order_date": "2026-08-22", "customer_id": "C00499", "product_id": "P0141", "pay_amount": "2845.35", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "0", "判定依据/证据": "六类均未命中"}, {"样本序号": "38", "源行号": "25300", "order_id": "O202604594", "line_no": "2", "order_date": "2026-04-19", "customer_id": "C00158", "product_id": "P0146", "pay_amount": "7451.75", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "0", "判定依据/证据": "六类均未命中"}, {"样本序号": "39", "源行号": "25333", "order_id": "O202515149", "line_no": "2", "order_date": "2025-08-28", "customer_id": "C01469", "product_id": "P0210", "pay_amount": "121.01", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "0", "判定依据/证据": "六类均未命中"}, {"样本序号": "40", "源行号": "25837", "order_id": "O202600593", "line_no": "2", "order_date": "2026-10-08", "customer_id": "C01644", "product_id": "P0128", "pay_amount": "4331.35", "空值": "0", "重复": "0", "孤儿外键": "0", "格式不一致": "0", "金额异常": "0", "时间倒挂": "0", "问题数": "0", "判定依据/证据": "六类均未命中"}], "diff": [{"对比项": "渠道取值不规范命中数", "v1": "1587", "v2": "0", "差异原因/口径说明": "依据channel_map归并线上商城→线上、OFFLINE→线下、'小程序 '→小程序；命中下降为口径统一，非质量问题消失"}, {"对比项": "渠道枚举种类数", "v1": "7", "v2": "4", "差异原因/口径说明": "旧值归并后规范枚举收敛为4种"}, {"对比项": "客户表字段数", "v1": "9", "v2": "11", "差异原因/口径说明": "新增is_blacklist、prefer_channel两个字段"}, {"对比项": "纳入巡检的表数", "v1": "3", "v2": "4", "差异原因/口径说明": "新增refunds退款表并纳入血缘"}, {"对比项": "巡检规则总数", "v1": "12", "v2": "18", "差异原因/口径说明": "新增R13-R18共6条规则（退款3条+客户新字段3条）"}, {"对比项": "退款孤儿记录", "v1": "0", "v2": "15", "差异原因/口径说明": "v1无退款表；v2发现15条退款无法关联订单行"}], "overturn": [{"编号": "C1", "原结论": "销售渠道共7种取值，需全部纳入枚举管理", "推翻原因": "channel_map显示其中3种为写法差异（线上商城、OFFLINE、'小程序 '），归并后规范枚举为4种", "影响": "R04命中数由1587降为0，属口径统一非质量消失"}, {"编号": "C2", "原结论": "客户表字段固定为9个", "推翻原因": "变更单新增is_blacklist与prefer_channel", "影响": "数据字典需扩充至33字段；新增R16-R18"}, {"编号": "C3", "原结论": "订单-客户-商品三表血缘已覆盖全部交易环节", "推翻原因": "新增退款表，交易闭环缺退款回流环节", "影响": "血缘增加refunds→orders(多对一)，新增15条孤儿退款"}, {"编号": "C4", "原结论": "偏好渠道不在巡检范围", "推翻原因": "新字段存在898条空值与若干非规范取值", "影响": "纳入R17/R18巡检，空值标待确认"}], "domain": {"orders": "交易域", "products": "商品域", "customers": "客户域", "customers_v2": "客户域"}, "lineage": [{"src": "customers(.customer_id)", "tgt": "orders(.customer_id)", "card": "1:N", "desc": "客户-订单，参照完整性R02"}, {"src": "products(.product_id)", "tgt": "orders(.product_id)", "card": "1:N", "desc": "商品-订单，参照完整性R03"}, {"src": "orders(order_id+line_no)", "tgt": "refunds(order_id+line_no)", "card": "1:N", "desc": "订单-退款(v2新增)，R13关联校验"}, {"src": "channel_map(旧值→新值)", "tgt": "orders(.channel)", "card": "映射", "desc": "渠道口径统一(v2)，R04命中归零"}], "channelRaw": {"线上": 10351, "线下": 7404, "小程序": 5427, "电商": 1228, "线上商城": 809, "小程序 ": 514, "OFFLINE": 264}, "channelV2": {"线上": 11160, "线下": 7668, "小程序": 5941, "电商": 1228}, "metrics": {"dup_rows": 500, "dup_groups": 250, "orphan_cust": 277, "empty_cust": 1020, "orphan_prod": 515, "amt_anomaly": 395, "time_inversion": 282, "future_date": 195, "empty_cost": 1327, "channel_dirty": 1587, "date_nonstd": 792, "refund_orphan": 15, "refund_over": 10, "prefer_empty": 898, "black_yes": 68}};
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+document.getElementById('hdmeta').textContent = `学号 ${D.meta.sid} · 质量总分 ${D.meta.score}`;
+
+// KPI
+const km = D.metrics;
+const kpis = [
+ ['订单行', D.meta.rows.orders.toLocaleString()],
+ ['质量总分', D.meta.score],
+ ['v1规则', D.rules.length + ' 条'],
+ ['重复行', km.dup_rows],
+ ['孤儿客户/商品', km.orphan_cust + ' / ' + km.orphan_prod],
+ ['金额勾稽异常', km.amt_anomaly],
+];
+$('#kpis').innerHTML = kpis.map(k=>`<div><b>${k[1]}</b><span>${k[0]}</span></div>`).join('');
+
+// tabs
+$$('nav button').forEach(b=>b.onclick=()=>{
+  $$('nav button').forEach(x=>x.classList.remove('active')); b.classList.add('active');
+  $$('main section').forEach(s=>s.classList.add('hidden'));
+  $('#tab-'+b.dataset.tab).classList.remove('hidden');
+});
+
+const esc = s => String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const hl = (txt,q)=>{txt=esc(txt); if(!q) return txt; const re=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'); return txt.replace(re,'<span class="hl">$1</span>');};
+
+// catalog filters
+const tables=[...new Set(D.dd.map(r=>r['表名']))], domains=[...new Set(Object.values(D.domain))];
+$('#ftable').innerHTML+=''+tables.map(t=>`<option>${esc(t)}</option>`).join('');
+$('#fdomain').innerHTML+=''+domains.map(t=>`<option>${esc(t)}</option>`).join('');
+function renderCatalog(){
+  const q=$('#q').value.trim(), ft=$('#ftable').value, fd=$('#fdomain').value;
+  const rows=D.dd.filter(r=>{
+    const dom=D.domain[r['表名']]||'';
+    return (!ft||r['表名']===ft)&&(!fd||dom===fd)&&
+      (!q||[r['表名'],r['字段名'],r['业务含义']].join(' ').toLowerCase().includes(q.toLowerCase()));
+  });
+  $('#cnt1').textContent=`共 ${rows.length} 个字段`;
+  $('#t-catalog tbody').innerHTML=rows.map(r=>`<tr>
+    <td><span class="tag">${esc(D.domain[r['表名']]||'—')}</span></td>
+    <td>${hl(r['表名'],q)}</td><td>${hl(r['字段名'],q)}</td>
+    <td>${hl(r['业务含义'],q)}</td><td>${esc(r['数据类型'])}</td><td>${esc(r['是否必填'])}</td><td>${esc(r['来源系统'])}</td></tr>`).join('');
+}
+['#q','#ftable','#fdomain'].forEach(s=>$(s).addEventListener('input',renderCatalog));
+renderCatalog();
+
+// dict
+function renderDict(){
+  const q=$('#q2').value.trim();
+  const rows=D.dd.filter(r=>!q||Object.values(r).join(' ').toLowerCase().includes(q.toLowerCase()));
+  $('#cnt2').textContent=`共 ${rows.length} 行`;
+  $('#t-dict tbody').innerHTML=rows.map(r=>`<tr>${['表名','字段名','业务含义','数据类型','是否必填','取值范围或约束','来源系统','责任人','敏感级别','判断依据'].map(k=>`<td>${hl(r[k],q)}</td>`).join('')}</tr>`).join('');
+}
+$('#q2').addEventListener('input',renderDict); renderDict();
+
+// rules
+const lvl = l => `<span class="tag ${l==='高'?'hi':l==='中'?'md':'lo'}">${esc(l)}</span>`;
+$('#t-rules tbody').innerHTML=D.rules.map(r=>`<tr><td>${r['规则编号']}</td><td><span class="tag">${r['质量维度']}</span></td><td>${esc(r['规则名称'])}</td><td>${esc(r['判定条件'])}</td><td><b>${r['命中记录数']}</b></td><td>${lvl(r['严重级别'])}</td></tr>`).join('');
+$('#t-rules2 tbody').innerHTML=D.rulesV2.map(r=>`<tr><td>${r['规则编号']}</td><td><span class="tag">${r['质量维度']}</span></td><td>${esc(r['规则名称'])}</td><td><b>${r['命中记录数']}</b></td><td>${lvl(r['严重级别'])}</td><td>${esc(r['规则说明'])}</td></tr>`).join('');
+
+// lineage
+$('#t-lineage tbody').innerHTML=D.lineage.map(r=>`<tr><td>${esc(r.src)}</td><td>${esc(r.tgt)}</td><td><span class="tag">${esc(r.card)}</span></td><td>${esc(r.desc)}</td></tr>`).join('');
+const pairs=[['线上商城','线上'],['OFFLINE','线下'],['小程序␠(尾空格)','小程序'],['线上','线上'],['线下','线下'],['小程序','小程序'],['电商','电商']];
+$('#chmap').innerHTML='<table><thead><tr><th>旧值</th><th>新值</th></tr></thead><tbody>'+pairs.map(p=>`<tr><td>${esc(p[0])}</td><td>${esc(p[1])}</td></tr>`).join('')+'</tbody></table>';
+
+// result
+const probs=['空值','重复','孤儿外键','格式不一致','金额异常','时间倒挂'];
+$('#sampleSum').innerHTML='<div class="chipbar">'+probs.map(p=>`<span>${p}：<b>${D.ledger.reduce((a,r)=>a+(+r[p]||0),0)}</b> 行</span>`).join('')+'</div>';
+$('#t-ledger tbody').innerHTML=D.ledger.map(r=>`<tr><td>${r['样本序号']}</td><td>${r['源行号']}</td><td>${esc(r['order_id'])}</td>${probs.map(p=>`<td>${r[p]==='1'?'●':'—'}</td>`).join('')}<td>${esc(r['判定依据/证据'])}</td></tr>`).join('');
+
+// v2
+$('#t-diff tbody').innerHTML=D.diff.map(r=>`<tr><td>${esc(r['对比项'])}</td><td>${esc(r['v1'])}</td><td>${esc(r['v2'])}</td><td>${esc(r['差异原因/口径说明'])}</td></tr>`).join('');
+$('#t-ov tbody').innerHTML=D.overturn.map(r=>`<tr><td>${r['编号']}</td><td>${esc(r['原结论'])}</td><td>${esc(r['推翻原因'])}</td><td>${esc(r['影响'])}</td></tr>`).join('');
+
+// 显示当前登录用户
+fetch('/api/me').then(r=>r.json()).then(j=>{const el=document.getElementById('hduser');if(el&&j&&j.name)el.textContent='当前用户：'+j.name;}).catch(()=>{});
+</script>
+</body></html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>登录 · 企业数据资产目录与质量巡检助手</title>
+<style>
+:root{--brand:#2E5A88;--brand2:#1F7A7A;--ink:#243b53;--sub:#5c6b7a;--line:#dbe4ee;--bg:#eef2f7}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif;background:linear-gradient(135deg,#eef2f7,#dfeaf0);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;color:var(--ink)}
+.wrap{width:100%;max-width:920px;display:grid;grid-template-columns:1.05fr .95fr;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 18px 50px rgba(31,58,88,.16)}
+.left{background:linear-gradient(150deg,#2E5A88,#1F7A7A);color:#fff;padding:44px 36px;display:flex;flex-direction:column;justify-content:center}
+.left h1{font-size:26px;margin:0 0 14px;line-height:1.4}
+.left p{opacity:.92;font-size:14px;line-height:1.9;margin:6px 0}
+.badges{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px}
+.badges span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);padding:5px 12px;border-radius:16px;font-size:12px}
+.right{padding:44px 38px}
+.right h2{margin:0 0 6px;font-size:22px}
+.right .tip{color:var(--sub);font-size:13px;margin:0 0 26px}
+label{display:block;font-size:13px;margin:16px 0 7px;font-weight:600}
+input[type=text],input[type=password]{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:9px;font-size:14px;background:#fbfcfe}
+input:focus{outline:2px solid #bcd3e8;border-color:var(--brand)}
+button{width:100%;margin-top:24px;padding:13px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border:0;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:1px}
+button:hover{filter:brightness(1.06)}
+.error{background:#fdecea;color:#a4262c;border:1px solid #f5c6cb;padding:10px 12px;border-radius:8px;font-size:13px;margin-bottom:8px}
+.demo{margin-top:26px;border:1px dashed #9fb8cf;background:#f5f9fd;border-radius:10px;padding:14px 16px;font-size:12.5px;color:#39506a;line-height:1.9}
+.demo b{color:var(--brand)}
+.demo code{background:#e7eff7;padding:1px 6px;border-radius:5px;color:#1f4e79}
+.foot{text-align:center;color:var(--sub);font-size:12px;margin-top:18px}
+@media(max-width:760px){.wrap{grid-template-columns:1fr}.left{padding:28px}.right{padding:28px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="left">
+    <h1>企业数据资产目录<br>与质量巡检助手</h1>
+    <p>《人工智能工具应用实践》期末大作业</p>
+    <p>题目A · 数据治理与质量巡检方向</p>
+    <p>基于 26,000+ 行订单数据，覆盖 31 字段数据字典、18 条质量规则、六维度质量评分与 v1→v2 变更响应。</p>
+    <div class="badges">
+      <span>数据资产目录</span><span>字段级血缘</span><span>质量规则巡检</span><span>加权质量分</span><span>变更响应</span>
+    </div>
+    <p style="margin-top:26px;font-size:12.5px;opacity:.8">祁舒颖 · 202364103 · 大连财经学院 管理学院</p>
+  </div>
+  <div class="right">
+    <h2>账号登录</h2>
+    <p class="tip">请使用演示账号登录以访问巡检系统</p>
+    <div class="error" id="err" style="display:{{ERROR_DISPLAY}}">{{ERROR}}</div>
+    <form method="post" action="/login">
+      <label for="username">用户名</label>
+      <input type="text" id="username" name="username" placeholder="请输入用户名" autocomplete="username" required>
+      <label for="password">密码</label>
+      <input type="password" id="password" name="password" placeholder="请输入密码" autocomplete="current-password" required>
+      <button type="submit">登 录</button>
+    </form>
+    <div class="demo">
+      <b>演示账号（任选其一）：</b><br>
+      评审教师：<code>teacher</code> / <code>teacher123</code><br>
+      作者账号：<code>202364103</code> / <code>202364103</code><br>
+      通用演示：<code>demo</code> / <code>demo1234</code>
+    </div>
+    <div class="foot">登录即表示同意仅用于本次作业评审演示</div>
+  </div>
+</div>
+</body>
+</html>
