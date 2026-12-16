@@ -83,7 +83,7 @@ def cover():
     <div class="meta">
       <div>姓名：祁舒颖</div><div>学号：202364103</div>
       <div>年级专业：23级 大数据（数据管理方向）班</div>
-      <div>指导教师：　　　　　　　　</div>
+      <div>指导教师：孙智广</div>
       <div>完成日期：2026 年 12 月</div>
     </div>
     <div class="foot">抽样随机种子 20261015　|　巡检基准日 2026-12-01　|　离线可复现</div>
