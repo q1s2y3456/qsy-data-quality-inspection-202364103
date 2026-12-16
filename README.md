@@ -5,6 +5,14 @@
 
 一个面向企业数据治理场景的**数据资产目录 + 数据质量巡检**工具。基于 25,997 行订单、2,500 客户、400 商品及第三步增量数据（退款表、客户 v2），产出数据字典、字段血缘、质量规则、对账台账、六维度质量评分与 v1→v2 变更响应，并提供一个带账号登录的在线演示系统。
 
+## 📦 源码仓库（GitHub）
+
+**仓库地址**：https://github.com/q1s2y3456/qsy-data-quality-inspection-202364103
+
+**克隆地址**：`https://github.com/q1s2y3456/qsy-data-quality-inspection-202364103.git`
+
+仓库包含全部源码（在线演示服务、离线应用、分析脚本）、数据字典、分析结果、图表、报告与演示讲解稿；公开可访问，可直接克隆复现。
+
 ## 🌐 在线演示（带登录）
 
 **登录链接**：https://data-quality-inspection-87839.app.workbuddy.host/?sharecode=CMIDLPU6EL
